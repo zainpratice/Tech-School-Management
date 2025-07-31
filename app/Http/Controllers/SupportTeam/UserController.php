@@ -33,10 +33,23 @@ class UserController extends Controller
         $ut = $this->user->getAllTypes();
         $ut2 = $ut->where('level', '>', 2);
 
+        // Always include Student user type regardless of admin status
         $d['user_types'] = Qs::userIsAdmin() ? $ut2 : $ut;
+        
+        // Ensure Student is always included
+        if (!$d['user_types']->contains('name', 'Student')) {
+            $studentType = $ut->where('name', 'Student')->first();
+            if ($studentType) {
+                $d['user_types'] = $d['user_types']->push($studentType);
+            }
+        }
+        
+        // Debug: Log the user types being passed to the view
+        \Log::info('User types being passed to view:', $d['user_types']->pluck('name')->toArray());
+        $d['countries'] = $this->loc->getCountries();
         $d['states'] = $this->loc->getStates();
-        $d['users'] = $this->user->getPTAUsers();
         $d['nationals'] = $this->loc->getAllNationals();
+        $d['users'] = $this->user->getAll();
         $d['blood_groups'] = $this->user->getBloodGroups();
         return view('pages.support_team.users.index', $d);
     }
@@ -45,6 +58,7 @@ class UserController extends Controller
     {
         $id = Qs::decodeHash($id);
         $d['user'] = $this->user->find($id);
+        $d['countries'] = $this->loc->getCountries();
         $d['states'] = $this->loc->getStates();
         $d['users'] = $this->user->getPTAUsers();
         $d['blood_groups'] = $this->user->getBloodGroups();

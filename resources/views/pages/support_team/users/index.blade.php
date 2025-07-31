@@ -46,6 +46,22 @@
                                     </div>
                                 </div>
 
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Father/Guardian Name: <span class="text-danger">*</span></label>
+                                        <input value="{{ old('guardian_name') }}" required type="text" name="guardian_name" placeholder="Father/Guardian Name" class="form-control">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Date of Employment:</label>
+                                        <input autocomplete="off" name="emp_date" value="{{ old('emp_date') }}" type="text" class="form-control date-pick" placeholder="Select Date...">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label>Address: <span class="text-danger">*</span></label>
@@ -57,8 +73,8 @@
                             <div class="row">
                                 <div class="col-md-3">
                                     <div class="form-group">
-                                        <label>Email address: </label>
-                                        <input value="{{ old('email') }}" type="email" name="email" class="form-control" placeholder="your@email.com">
+                                        <label>Email address: <span class="text-danger">*</span></label>
+                                        <input value="{{ old('email') }}" type="email" name="email" class="form-control" placeholder="your@email.com" required>
                                     </div>
                                 </div>
 
@@ -71,15 +87,15 @@
 
                                 <div class="col-md-3">
                                     <div class="form-group">
-                                        <label>Phone:</label>
-                                        <input value="{{ old('phone') }}" type="text" name="phone" class="form-control" placeholder="+2341234567" >
+                                        <label>Phone: <span class="text-danger">*</span></label>
+                                        <input value="{{ old('phone') }}" required type="text" name="phone" class="form-control" placeholder="Phone Number" >
                                     </div>
                                 </div>
 
                                 <div class="col-md-3">
                                     <div class="form-group">
-                                        <label>Telephone:</label>
-                                        <input value="{{ old('phone2') }}" type="text" name="phone2" class="form-control" placeholder="+2341234567" >
+                                        <label>Father/Guardian Phone: <span class="text-danger">*</span></label>
+                                        <input value="{{ old('phone2') }}" required type="text" name="phone2" class="form-control" placeholder="Father/Guardian Phone" >
                                     </div>
                                 </div>
 
@@ -88,9 +104,22 @@
                             <div class="row">
                                 <div class="col-md-3">
                                     <div class="form-group">
+                                        <label>Student CNIC/B-Form: <span class="text-danger">*</span></label>
+                                        <input value="{{ old('student_cnic') }}" required type="text" name="student_cnic" class="form-control" placeholder="Student CNIC/B-Form" >
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>Guardian CNIC: <span class="text-danger">*</span></label>
+                                        <input value="{{ old('guardian_cnic') }}" required type="text" name="guardian_cnic" class="form-control" placeholder="Guardian CNIC" >
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
                                         <label>Date of Employment:</label>
                                         <input autocomplete="off" name="emp_date" value="{{ old('emp_date') }}" type="text" class="form-control date-pick" placeholder="Select Date...">
-
                                     </div>
                                 </div>
 
@@ -100,7 +129,9 @@
                                         <input id="password" type="password" name="password" class="form-control"  >
                                     </div>
                                 </div>
+                            </div>
 
+                            <div class="row">
                                 <div class="col-md-3">
                                     <div class="form-group">
                                         <label for="gender">Gender: <span class="text-danger">*</span></label>
@@ -126,19 +157,26 @@
                             </div>
 
                             <div class="row">
-                                {{--State--}}
+                                {{--Nationality--}}
                                 <div class="col-md-4">
-                                    <label for="state_id">State: <span class="text-danger">*</span></label>
-                                    <select onchange="getLGA(this.value)" required data-placeholder="Choose.." class="select-search form-control" name="state_id" id="state_id">
+                                    <label for="country_id">Nationality: <span class="text-danger">*</span></label>
+                                    <select onchange="getStates(this.value)" required data-placeholder="Choose.." class="select-search form-control" name="country_id" id="country_id">
                                         <option value=""></option>
-                                        @foreach($states as $st)
-                                            <option {{ (old('state_id') == $st->id ? 'selected' : '') }} value="{{ $st->id }}">{{ $st->name }}</option>
+                                        @foreach($countries as $country)
+                                            <option {{ (old('country_id') == $country->id ? 'selected' : '') }} value="{{ $country->id }}">{{ $country->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
-                                {{--LGA--}}
+                                {{--State--}}
                                 <div class="col-md-4">
-                                    <label for="lga_id">LGA: <span class="text-danger">*</span></label>
+                                    <label for="state_id">State: <span class="text-danger">*</span></label>
+                                    <select onchange="getLGA(this.value)" required data-placeholder="Select Country First" class="select-search form-control" name="state_id" id="state_id">
+                                        <option value=""></option>
+                                    </select>
+                                </div>
+                                {{--City--}}
+                                <div class="col-md-4">
+                                    <label for="lga_id">City: <span class="text-danger">*</span></label>
                                     <select required data-placeholder="Select State First" class="select-search form-control" name="lga_id" id="lga_id">
                                         <option value=""></option>
                                     </select>
@@ -183,7 +221,21 @@
                                 <th>S/N</th>
                                 <th>Photo</th>
                                 <th>Name</th>
-                                <th>Username</th>
+                                <th>
+                                    @if($ut->title == 'student')
+                                        StudentID
+                                    @elseif($ut->title == 'teacher')
+                                        TeacherID
+                                    @elseif($ut->title == 'admin')
+                                        AdminID
+                                    @elseif($ut->title == 'parent')
+                                        ParentID
+                                    @elseif($ut->title == 'accountant')
+                                        AccountantID
+                                    @else
+                                        Username
+                                    @endif
+                                </th>
                                 <th>Phone</th>
                                 <th>Email</th>
                                 <th>Action</th>
@@ -235,4 +287,53 @@
 
     {{--Student List Ends--}}
 
+    <script>
+        $(document).ready(function() {
+            // Check if there's a stored tab ID from the dashboard
+            var activeTab = sessionStorage.getItem('activeUserTab');
+            if (activeTab) {
+                console.log('Found active tab:', activeTab);
+                
+                // Remove the stored tab ID so it doesn't persist
+                sessionStorage.removeItem('activeUserTab');
+                
+                // Find the tab and activate it
+                var $tab = $('a[href="#' + activeTab + '"]');
+                console.log('Found tab element:', $tab.length > 0);
+                
+                if ($tab.length) {
+                    // Remove active class from all tabs and panes
+                    $('.nav-link').removeClass('active');
+                    $('.tab-pane').removeClass('show active');
+                    
+                    // Add active class to the target tab and pane
+                    $tab.addClass('active');
+                    $('#' + activeTab).addClass('show active');
+                    
+                    console.log('Tab activated successfully');
+                } else {
+                    console.log('Tab not found, trying alternative method');
+                    // Try to find the tab by ID directly
+                    var $tabPane = $('#' + activeTab);
+                    if ($tabPane.length) {
+                        // Remove active class from all tabs and panes
+                        $('.nav-link').removeClass('active');
+                        $('.tab-pane').removeClass('show active');
+                        
+                        // Find the corresponding nav link
+                        var $navLink = $('a[href="#' + activeTab + '"]');
+                        if ($navLink.length) {
+                            $navLink.addClass('active');
+                        }
+                        
+                        // Activate the tab pane
+                        $tabPane.addClass('show active');
+                        console.log('Tab activated via alternative method');
+                    } else {
+                        console.log('Tab pane not found either');
+                    }
+                }
+            }
+        });
+    </script>
 @endsection

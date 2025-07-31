@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Models\Nationality;
 use App\Models\State;
 use App\Models\Lga;
+use App\Models\Country;
 
 class LocationRepo
 {
@@ -16,6 +17,16 @@ class LocationRepo
     public function getAllStates()
     {
         return State::orderBy('name', 'asc')->get();
+    }
+
+    public function getCountries()
+    {
+        return Country::orderBy('name', 'asc')->get();
+    }
+
+    public function getStatesByCountry($country_id)
+    {
+        return State::where('country_id', $country_id)->orderBy('name', 'asc')->get();
     }
 
     public function getAllNationals()

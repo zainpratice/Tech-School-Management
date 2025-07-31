@@ -106,12 +106,16 @@ class MyClassRepo
 
     public function findSubjectByClass($class_id, $order_by = 'name')
     {
-        return $this->getSubject(['my_class_id'=> $class_id])->orderBy($order_by)->get();
+        return $this->getSubject(['my_class_id'=> $class_id])->orderBy($order_by)->get()->filter(function($subject) {
+            return $subject->my_class !== null && $subject->teacher !== null;
+        });
     }
 
     public function findSubjectByTeacher($teacher_id, $order_by = 'name')
     {
-        return $this->getSubject(['teacher_id'=> $teacher_id])->orderBy($order_by)->get();
+        return $this->getSubject(['teacher_id'=> $teacher_id])->orderBy($order_by)->get()->filter(function($subject) {
+            return $subject->my_class !== null && $subject->teacher !== null;
+        });
     }
 
     public function getSubject($data)
@@ -121,7 +125,9 @@ class MyClassRepo
 
     public function getSubjectsByIDs($ids)
     {
-        return Subject::whereIn('id', $ids)->orderBy('name')->get();
+        return Subject::whereIn('id', $ids)->orderBy('name')->get()->filter(function($subject) {
+            return $subject->my_class !== null && $subject->teacher !== null;
+        });
     }
 
     public function updateSubject($id, $data)
@@ -136,7 +142,9 @@ class MyClassRepo
 
     public function getAllSubjects()
     {
-        return Subject::orderBy('name', 'asc')->with(['my_class', 'teacher'])->get();
+        return Subject::orderBy('name', 'asc')->with(['my_class', 'teacher'])->get()->filter(function($subject) {
+            return $subject->my_class !== null && $subject->teacher !== null;
+        });
     }
 
 }

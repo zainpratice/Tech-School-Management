@@ -3,6 +3,7 @@
 namespace App;
 
 use App\Models\BloodGroup;
+use App\Models\Country;
 use App\Models\Lga;
 use App\Models\Nationality;
 use App\Models\StaffRecord;
@@ -23,7 +24,7 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'name', 'username', 'email', 'phone', 'phone2', 'dob', 'gender', 'photo', 'address', 'bg_id', 'password', 'nal_id', 'state_id', 'lga_id', 'code', 'user_type', 'email_verified_at'
+        'name', 'first_name', 'last_name', 'guardian_name', 'username', 'email', 'phone', 'phone2', 'student_cnic', 'guardian_cnic', 'dob', 'gender', 'photo', 'address', 'bg_id', 'password', 'nal_id', 'country_id', 'state_id', 'lga_id', 'code', 'user_type', 'email_verified_at'
     ];
 
     /**
@@ -43,6 +44,11 @@ class User extends Authenticatable
     public function lga()
     {
         return $this->belongsTo(Lga::class);
+    }
+
+    public function country()
+    {
+        return $this->belongsTo(Country::class);
     }
 
     public function state()

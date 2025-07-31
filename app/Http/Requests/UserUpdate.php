@@ -20,22 +20,30 @@ class UserUpdate extends FormRequest
     public function rules()
     {
         return [
-            'phone' => 'sometimes|nullable|string|min:6|max:20',
-            'phone2' => 'sometimes|nullable|string|min:6|max:20',
-            'email' => 'sometimes|nullable|email|max:100|unique:users,id',
+            'first_name' => 'required|string|min:2|max:50',
+            'last_name' => 'required|string|min:2|max:50',
+            'guardian_name' => 'required|string|min:2|max:100',
+            'phone' => 'required|string|min:6|max:20',
+            'phone2' => 'required|string|min:6|max:20',
+            'student_cnic' => 'required|string|min:13|max:15',
+            'guardian_cnic' => 'required|string|min:13|max:15',
+            'email' => 'required|email|max:100|unique:users,id',
             'username' => 'sometimes|nullable|alpha_dash|min:8|max:100|unique:users',
             'photo' => 'sometimes|nullable|image|mimes:jpeg,gif,png,jpg|max:2048',
-            'address' => 'required|string|min:6|max:120'
+            'address' => 'required|string|min:6|max:120',
+            'country_id' => 'required',
+            'state_id' => 'required',
+            'lga_id' => 'required'
         ];
     }
 
     public function attributes()
     {
         return  [
-            'nal_id' => 'Nationality',
+            'country_id' => 'Nationality',
             'state_id' => 'State',
-            'lga_id' => 'LGA',
-            'phone2' => 'Telephone',
+            'lga_id' => 'City',
+            'phone2' => 'Father/Guardian Phone',
         ];
     }
 }

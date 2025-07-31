@@ -1,5 +1,37 @@
 <script>
 
+    function getStates(country_id){
+        var url = '{{ route('get_states', [':id']) }}';
+        url = url.replace(':id', country_id);
+        var state = $('#state_id');
+        var lga = $('#lga_id');
+
+        $.ajax({
+            dataType: 'json',
+            url: url,
+            success: function (resp) {
+                //console.log(resp);
+                state.empty();
+                lga.empty();
+                state.append($('<option>', {
+                    value: '',
+                    text: 'Select State'
+                }));
+                lga.append($('<option>', {
+                    value: '',
+                    text: 'Select State First'
+                }));
+                $.each(resp, function (i, data) {
+                    state.append($('<option>', {
+                        value: data.id,
+                        text: data.name
+                    }));
+                });
+
+            }
+        })
+    }
+
     function getLGA(state_id){
         var url = '{{ route('get_lga', [':id']) }}';
         url = url.replace(':id', state_id);

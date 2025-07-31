@@ -84,9 +84,9 @@
                                     @endif
 
                                     <div class="form-group row">
-                                        <label for="email" class="col-lg-3 col-form-label font-weight-semibold">Email </label>
+                                        <label for="email" class="col-lg-3 col-form-label font-weight-semibold">Email <span class="text-danger">*</span></label>
                                         <div class="col-lg-9">
-                                            <input id="email" value="{{ $my->email }}" name="email"  type="email" class="form-control" >
+                                            <input id="email" value="{{ $my->email }}" name="email"  type="email" class="form-control" required>
                                         </div>
                                     </div>
 

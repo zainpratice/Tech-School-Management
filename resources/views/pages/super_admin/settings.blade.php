@@ -43,9 +43,9 @@
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-lg-3 col-form-label font-weight-semibold">School Email</label>
+                            <label class="col-lg-3 col-form-label font-weight-semibold">School Email <span class="text-danger">*</span></label>
                             <div class="col-lg-9">
-                                <input name="system_email" value="{{ $s['system_email'] }}" type="email" class="form-control" placeholder="School Email">
+                                <input name="system_email" value="{{ $s['system_email'] }}" type="email" class="form-control" placeholder="School Email" required>
                             </div>
                         </div>
                         <div class="form-group row">

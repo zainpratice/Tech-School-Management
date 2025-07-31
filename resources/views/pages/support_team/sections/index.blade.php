@@ -83,7 +83,7 @@
                                     <td>{{ $s->name }} @if($s->active)<i class='icon-check'> </i>@endif</td>
                                     <td>{{ $s->my_class->name }}</td>
 
-                                    @if($s->teacher_id)
+                                    @if($s->teacher_id && $s->teacher)
                                     <td><a target="_blank" href="{{ route('users.show', Qs::hash($s->teacher_id)) }}">{{ $s->teacher->name }}</a></td>
                                         @else
                                         <td> - </td>

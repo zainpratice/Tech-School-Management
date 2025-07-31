@@ -42,10 +42,8 @@ class StudentRecordController extends Controller
     public function create()
     {
         $data['my_classes'] = $this->my_class->all();
-        $data['parents'] = $this->user->getUserByType('parent');
-        $data['dorms'] = $this->student->getAllDorms();
+        $data['countries'] = $this->loc->getCountries();
         $data['states'] = $this->loc->getStates();
-        $data['nationals'] = $this->loc->getAllNationals();
         return view('pages.support_team.students.add', $data);
     }
 
@@ -59,12 +57,36 @@ class StudentRecordController extends Controller
         $ct = ($ct == 'S') ? 'SS' : $ct;*/
 
         $data['user_type'] = 'student';
-        $data['name'] = ucwords($req->name);
+        $data['name'] = ucwords($req->first_name . ' ' . $req->last_name);
         $data['code'] = strtoupper(Str::random(10));
         $data['password'] = Hash::make('student');
         $data['photo'] = Qs::getDefaultUserImage();
-        $adm_no = $req->adm_no;
-        $data['username'] = strtoupper(Qs::getAppCode().'/'.$ct.'/'.$sr['year_admitted'].'/'.($adm_no ?: mt_rand(1000, 99999)));
+
+        // Auto-generate admission number in format: class-section-year-1
+        $class = $this->my_class->find($req->my_class_id)->name;
+        $section = $this->my_class->getClassSections($req->my_class_id)->where('id', $req->section_id)->first();
+        $sectionName = $section ? $section->name : 'Unknown';
+        $year = $req->year_admitted;
+        
+        // Get the next number for this class-section-year combination
+        $lastStudent = $this->student->getRecord([
+            'my_class_id' => $req->my_class_id,
+            'section_id' => $req->section_id,
+            'year_admitted' => $year
+        ])->orderBy('id', 'desc')->first();
+        
+        $nextNumber = 1;
+        if ($lastStudent && $lastStudent->adm_no) {
+            // Extract the number from the last admission number
+            $parts = explode('-', $lastStudent->adm_no);
+            if (count($parts) >= 4) {
+                $lastNumber = intval($parts[3]);
+                $nextNumber = $lastNumber + 1;
+            }
+        }
+        
+        $adm_no = $class . '-' . $sectionName . '-' . $year . '-' . $nextNumber;
+        $data['username'] = $adm_no;
 
         if($req->hasFile('photo')) {
             $photo = $req->file('photo');
@@ -76,7 +98,7 @@ class StudentRecordController extends Controller
 
         $user = $this->user->create($data); // Create User
 
-        $sr['adm_no'] = $data['username'];
+        $sr['adm_no'] = $adm_no;
         $sr['user_id'] = $user->id;
         $sr['session'] = Qs::getSetting('current_session');
 
@@ -133,10 +155,8 @@ class StudentRecordController extends Controller
 
         $data['sr'] = $this->student->getRecord(['id' => $sr_id])->first();
         $data['my_classes'] = $this->my_class->all();
-        $data['parents'] = $this->user->getUserByType('parent');
-        $data['dorms'] = $this->student->getAllDorms();
+        $data['countries'] = $this->loc->getCountries();
         $data['states'] = $this->loc->getStates();
-        $data['nationals'] = $this->loc->getAllNationals();
         return view('pages.support_team.students.edit', $data);
     }
 

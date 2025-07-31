@@ -14,13 +14,29 @@
                 <h6>Personal data</h6>
                 <fieldset>
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
-                                <label>Full Name: <span class="text-danger">*</span></label>
-                                <input value="{{ $sr->user->name }}" required type="text" name="name" placeholder="Full Name" class="form-control">
+                                <label>First Name: <span class="text-danger">*</span></label>
+                                <input value="{{ $sr->user->first_name ?? '' }}" required type="text" name="first_name" placeholder="First Name" class="form-control">
                             </div>
                         </div>
 
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Last Name: <span class="text-danger">*</span></label>
+                                <input value="{{ $sr->user->last_name ?? '' }}" required type="text" name="last_name" placeholder="Last Name" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Father/Guardian Name: <span class="text-danger">*</span></label>
+                                <input value="{{ $sr->user->guardian_name ?? '' }}" required type="text" name="guardian_name" placeholder="Father/Guardian Name" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label>Address: <span class="text-danger">*</span></label>
@@ -33,7 +49,7 @@
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label>Email address: <span class="text-danger">*</span></label>
-                                <input value="{{ $sr->user->email  }}" type="email" name="email" class="form-control" placeholder="your@email.com">
+                                <input value="{{ $sr->user->email  }}" type="email" name="email" class="form-control" placeholder="your@email.com" required>
                             </div>
                         </div>
 
@@ -50,15 +66,15 @@
 
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Phone:</label>
-                                <input value="{{ $sr->user->phone  }}" type="text" name="phone" class="form-control" placeholder="" >
+                                <label>Phone: <span class="text-danger">*</span></label>
+                                <input value="{{ $sr->user->phone  }}" required type="text" name="phone" class="form-control" placeholder="Phone Number" >
                             </div>
                         </div>
 
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Telephone:</label>
-                                <input value="{{ $sr->user->phone2  }}" type="text" name="phone2" class="form-control" placeholder="" >
+                                <label>Father/Guardian Phone: <span class="text-danger">*</span></label>
+                                <input value="{{ $sr->user->phone2  }}" required type="text" name="phone2" class="form-control" placeholder="Father/Guardian Phone" >
                             </div>
                         </div>
 
@@ -67,43 +83,55 @@
                     <div class="row">
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Date of Birth:</label>
-                                <input name="dob" value="{{ $sr->user->dob  }}" type="text" class="form-control date-pick" placeholder="Select Date...">
-
+                                <label>Student CNIC/B-Form: <span class="text-danger">*</span></label>
+                                <input value="{{ $sr->user->student_cnic  }}" required type="text" name="student_cnic" class="form-control" placeholder="Student CNIC/B-Form" >
                             </div>
                         </div>
 
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label for="nal_id">Nationality: <span class="text-danger">*</span></label>
-                                <select data-placeholder="Choose..." required name="nal_id" id="nal_id" class="select-search form-control">
-                                    <option value=""></option>
-                                    @foreach($nationals as $na)
-                                        <option {{  ($sr->user->nal_id  == $na->id ? 'selected' : '') }} value="{{ $na->id }}">{{ $na->name }}</option>
-                                    @endforeach
-                                </select>
+                                <label>Guardian CNIC: <span class="text-danger">*</span></label>
+                                <input value="{{ $sr->user->guardian_cnic  }}" required type="text" name="guardian_cnic" class="form-control" placeholder="Guardian CNIC" >
                             </div>
                         </div>
 
                         <div class="col-md-3">
-                            <label for="state_id">State: <span class="text-danger">*</span></label>
-                            <select onchange="getLGA(this.value)" required data-placeholder="Choose.." class="select-search form-control" name="state_id" id="state_id">
+                            <div class="form-group">
+                                <label>Date of Birth:</label>
+                                <input name="dob" value="{{ $sr->user->dob  }}" type="text" class="form-control date-pick" placeholder="Select Date...">
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="country_id">Nationality: <span class="text-danger">*</span></label>
+                            <select onchange="getStates(this.value)" required data-placeholder="Choose.." class="select-search form-control" name="country_id" id="country_id">
                                 <option value=""></option>
-                                @foreach($states as $st)
-                                    <option {{ ($sr->user->state_id  == $st->id ? 'selected' : '') }} value="{{ $st->id }}">{{ $st->name }}</option>
+                                @foreach($countries as $country)
+                                    <option {{ ($sr->user->country_id == $country->id ? 'selected' : '') }} value="{{ $country->id }}">{{ $country->name }}</option>
                                 @endforeach
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="state_id">State: <span class="text-danger">*</span></label>
+                            <select onchange="getLGA(this.value)" required data-placeholder="Select Country First" class="select-search form-control" name="state_id" id="state_id">
+                                <option value=""></option>
+                                @if($sr->user->state_id)
+                                    <option selected value="{{ $sr->user->state_id }}">{{ $sr->user->state->name}}</option>
+                                @endif
                             </select>
                         </div>
 
                         <div class="col-md-3">
-                            <label for="lga_id">LGA: <span class="text-danger">*</span></label>
+                            <label for="lga_id">City: <span class="text-danger">*</span></label>
                             <select required data-placeholder="Select State First" class="select-search form-control" name="lga_id" id="lga_id">
                                 @if($sr->user->lga_id)
                                     <option selected value="{{ $sr->user->lga_id }}">{{ $sr->user->lga->name}}</option>
                                 @endif
                             </select>
                         </div>
-
                     </div>
                     <div class="row">
                         <div class="col-md-6">
@@ -153,17 +181,7 @@
                             </div>
                         </div>
 
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label for="my_parent_id">Parent: </label>
-                                <select data-placeholder="Choose..."  name="my_parent_id" id="my_parent_id" class="select-search form-control">
-                                    <option  value=""></option>
-                                    @foreach($parents as $p)
-                                        <option {{ (Qs::hash($sr->parent_id) == Qs::hash($p->id)) ? 'selected' : '' }} value="{{ Qs::hash($p->id) }}">{{ $p->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
+
 
                         <div class="col-md-3">
                             <div class="form-group">
@@ -178,25 +196,7 @@
                         </div>
                     </div>
 
-                    <div class="row">
-                        <div class="col-md-6">
-                            <label for="dorm_id">Dormitory: </label>
-                            <select data-placeholder="Choose..."  name="dorm_id" id="dorm_id" class="select-search form-control">
-                                <option value=""></option>
-                                @foreach($dorms as $d)
-                                    <option {{ ($sr->dorm_id == $d->id) ? 'selected' : '' }} value="{{ $d->id }}">{{ $d->name }}</option>
-                                @endforeach
-                            </select>
 
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label>Dormitory Room No:</label>
-                                <input type="text" name="dorm_room_no" placeholder="Dormitory Room No" class="form-control" value="{{ $sr->dorm_room_no }}">
-                            </div>
-                        </div>
-                    </div>
                 </fieldset>
 
             </form>

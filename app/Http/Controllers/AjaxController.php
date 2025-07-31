@@ -28,6 +28,14 @@ class AjaxController extends Controller
         })->all();
     }
 
+    public function get_states($country_id)
+    {
+        $states = $this->loc->getStatesByCountry($country_id);
+        return $data = $states->map(function($q){
+            return ['id' => $q->id, 'name' => $q->name];
+        })->all();
+    }
+
     public function get_class_sections($class_id)
     {
         $sections = $this->my_class->getClassSections($class_id);

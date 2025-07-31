@@ -12,7 +12,9 @@ class StudentRepo {
 
     public function findStudentsByClass($class_id)
     {
-        return $this->activeStudents()->where(['my_class_id' => $class_id])->with(['my_class', 'user'])->get()->sortBy('user.name');
+        return $this->activeStudents()->where(['my_class_id' => $class_id])->with(['my_class', 'user'])->get()->filter(function($student) {
+            return $student->user !== null;
+        })->sortBy('user.name');
     }
 
     public function activeStudents()
@@ -27,12 +29,16 @@ class StudentRepo {
 
     public function allGradStudents()
     {
-        return $this->gradStudents()->with(['my_class', 'section', 'user'])->get()->sortBy('user.name');
+        return $this->gradStudents()->with(['my_class', 'section', 'user'])->get()->filter(function($student) {
+            return $student->user !== null;
+        })->sortBy('user.name');
     }
 
     public function findStudentsBySection($sec_id)
     {
-        return $this->activeStudents()->where('section_id', $sec_id)->with(['user', 'my_class'])->get();
+        return $this->activeStudents()->where('section_id', $sec_id)->with(['user', 'my_class'])->get()->filter(function($student) {
+            return $student->user !== null;
+        });
     }
 
     public function createRecord($data)

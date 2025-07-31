@@ -21,20 +21,23 @@ class StudentRecordUpdate extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required|string|min:6|max:150',
+            'first_name' => 'required|string|min:2|max:50',
+            'last_name' => 'required|string|min:2|max:50',
+            'guardian_name' => 'required|string|min:2|max:100',
             'gender' => 'required|string',
-            'phone' => 'sometimes|nullable|string|min:6|max:20',
-            'email' => 'sometimes|nullable|email|max:100|unique:users,id',
+            'phone' => 'required|string|min:6|max:20',
+            'student_cnic' => 'sometimes|nullable|string|min:13|max:15',
+            'guardian_cnic' => 'sometimes|nullable|string|min:13|max:15',
+            'email' => 'required|email|max:100|unique:users,id',
             'photo' => 'sometimes|nullable|image|mimes:jpeg,gif,png,jpg|max:2048',
             'address' => 'required|string|min:6|max:120',
             'bg_id' => 'sometimes|nullable',
             'my_class_id' => 'required',
             'section_id' => 'required',
+            'country_id' => 'required',
             'state_id' => 'required',
             'lga_id' => 'required',
-            'nal_id' => 'required',
-            'my_parent_id' => 'sometimes|nullable',
-            'dorm_id' => 'sometimes|nullable',
+            'phone2' => 'required|string|min:6|max:20',
         ];
     }
 
@@ -43,8 +46,9 @@ class StudentRecordUpdate extends FormRequest
         return  [
             'nal_id' => 'Nationality',
             'dorm_id' => 'Dormitory',
+            'country_id' => 'Nationality',
             'state_id' => 'State',
-            'lga_id' => 'LGA',
+            'lga_id' => 'City',
             'bg_id' => 'Blood Group',
             'my_parent_id' => 'Parent',
             'my_class_id' => 'Class',
@@ -56,7 +60,8 @@ class StudentRecordUpdate extends FormRequest
     {
         $input = $this->all();
 
-        $input['my_parent_id'] = $input['my_parent_id'] ? Qs::decodeHash($input['my_parent_id']) : NULL;
+        // Set my_parent_id to null since we removed it from the form
+        $input['my_parent_id'] = NULL;
 
         $this->getInputSource()->replace($input);
 

@@ -8,18 +8,33 @@
                 {!! Qs::getPanelOptions() !!}
             </div>
 
-            <form id="ajax-reg" method="post" enctype="multipart/form-data" class="wizard-form steps-validation" action="{{ route('students.store') }}" data-fouc>
+            <form id="ajax-reg" method="post" enctype="multipart/form-data" action="{{ route('students.store') }}" data-fouc>
                @csrf
-                <h6>Personal data</h6>
-                <fieldset>
+                <div class="card-body">
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
-                                <label>Full Name: <span class="text-danger">*</span></label>
-                                <input value="{{ old('name') }}" required type="text" name="name" placeholder="Full Name" class="form-control">
-                                </div>
+                                <label>First Name: <span class="text-danger">*</span></label>
+                                <input value="{{ old('first_name') }}" required type="text" name="first_name" placeholder="First Name" class="form-control">
                             </div>
+                        </div>
 
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Last Name: <span class="text-danger">*</span></label>
+                                <input value="{{ old('last_name') }}" required type="text" name="last_name" placeholder="Last Name" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Father/Guardian Name: <span class="text-danger">*</span></label>
+                                <input value="{{ old('guardian_name') }}" required type="text" name="guardian_name" placeholder="Father/Guardian Name" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label>Address: <span class="text-danger">*</span></label>
@@ -31,8 +46,8 @@
                     <div class="row">
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Email address: </label>
-                                <input type="email" value="{{ old('email') }}" name="email" class="form-control" placeholder="Email Address">
+                                <label>Email address: <span class="text-danger">*</span></label>
+                                <input type="email" value="{{ old('email') }}" name="email" class="form-control" placeholder="Email Address" required>
                             </div>
                         </div>
 
@@ -49,61 +64,68 @@
 
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Phone:</label>
-                                <input value="{{ old('phone') }}" type="text" name="phone" class="form-control" placeholder="" >
+                                <label>Phone: <span class="text-danger">*</span></label>
+                                <input value="{{ old('phone') }}" required type="text" name="phone" class="form-control" placeholder="Phone Number" >
                             </div>
                         </div>
 
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Telephone:</label>
-                                <input value="{{ old('phone2') }}" type="text" name="phone2" class="form-control" placeholder="" >
+                                <label>Father/Guardian Phone: <span class="text-danger">*</span></label>
+                                <input value="{{ old('phone2') }}" required type="text" name="phone2" class="form-control" placeholder="Father/Guardian Phone" >
                             </div>
                         </div>
-
                     </div>
 
                     <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Student CNIC/B-Form: <span class="text-danger">*</span></label>
+                                <input value="{{ old('student_cnic') }}" type="text" name="student_cnic" class="form-control" placeholder="Student CNIC/B-Form" >
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Guardian CNIC: <span class="text-danger">*</span></label>
+                                <input value="{{ old('guardian_cnic') }}" type="text" name="guardian_cnic" class="form-control" placeholder="Guardian CNIC" >
+                            </div>
+                        </div>
+
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label>Date of Birth:</label>
                                 <input name="dob" value="{{ old('dob') }}" type="text" class="form-control date-pick" placeholder="Select Date...">
-
                             </div>
                         </div>
 
                         <div class="col-md-3">
-                            <div class="form-group">
-                                <label for="nal_id">Nationality: <span class="text-danger">*</span></label>
-                                <select data-placeholder="Choose..." required name="nal_id" id="nal_id" class="select-search form-control">
-                                    <option value=""></option>
-                                    @foreach($nationals as $nal)
-                                        <option {{ (old('nal_id') == $nal->id ? 'selected' : '') }} value="{{ $nal->id }}">{{ $nal->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
+                            <label for="country_id">Nationality: <span class="text-danger">*</span></label>
+                            <select onchange="getStates(this.value)" required data-placeholder="Choose.." class="select-search form-control" name="country_id" id="country_id">
+                                <option value=""></option>
+                                @foreach($countries as $country)
+                                    <option {{ (old('country_id') == $country->id ? 'selected' : '') }} value="{{ $country->id }}">{{ $country->name }}</option>
+                                @endforeach
+                            </select>
                         </div>
+                    </div>
 
+                    <div class="row">
                         <div class="col-md-3">
                             <label for="state_id">State: <span class="text-danger">*</span></label>
-                            <select onchange="getLGA(this.value)" required data-placeholder="Choose.." class="select-search form-control" name="state_id" id="state_id">
+                            <select onchange="getLGA(this.value)" required data-placeholder="Select Country First" class="select-search form-control" name="state_id" id="state_id">
                                 <option value=""></option>
-                                @foreach($states as $st)
-                                    <option {{ (old('state_id') == $st->id ? 'selected' : '') }} value="{{ $st->id }}">{{ $st->name }}</option>
-                                @endforeach
                             </select>
                         </div>
 
                         <div class="col-md-3">
-                            <label for="lga_id">LGA: <span class="text-danger">*</span></label>
+                            <label for="lga_id">City: <span class="text-danger">*</span></label>
                             <select required data-placeholder="Select State First" class="select-search form-control" name="lga_id" id="lga_id">
                                 <option value=""></option>
                             </select>
                         </div>
-                    </div>
-                    <div class="row">
 
-                        <div class="col-md-6">
+                        <div class="col-md-3">
                             <div class="form-group">
                                 <label for="bg_id">Blood Group: </label>
                                 <select class="select form-control" id="bg_id" name="bg_id" data-fouc data-placeholder="Choose..">
@@ -115,7 +137,7 @@
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-3">
                             <div class="form-group">
                                 <label class="d-block">Upload Passport Photo:</label>
                                 <input value="{{ old('photo') }}" accept="image/*" type="file" name="photo" class="form-input-styled" data-fouc>
@@ -124,10 +146,8 @@
                         </div>
                     </div>
 
-                </fieldset>
+                    <hr>
 
-                <h6>Student Data</h6>
-                <fieldset>
                     <div class="row">
                         <div class="col-md-3">
                             <div class="form-group">
@@ -138,8 +158,8 @@
                                         <option {{ (old('my_class_id') == $c->id ? 'selected' : '') }} value="{{ $c->id }}">{{ $c->name }}</option>
                                         @endforeach
                                 </select>
-                        </div>
                             </div>
+                        </div>
 
                         <div class="col-md-3">
                             <div class="form-group">
@@ -150,17 +170,7 @@
                             </div>
                         </div>
 
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label for="my_parent_id">Parent: </label>
-                                <select data-placeholder="Choose..."  name="my_parent_id" id="my_parent_id" class="select-search form-control">
-                                    <option  value=""></option>
-                                    @foreach($parents as $p)
-                                        <option {{ (old('my_parent_id') == Qs::hash($p->id)) ? 'selected' : '' }} value="{{ Qs::hash($p->id) }}">{{ $p->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
+
 
                         <div class="col-md-3">
                             <div class="form-group">
@@ -174,42 +184,11 @@
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <div class="row">
-                        <div class="col-md-3">
-                            <label for="dorm_id">Dormitory: </label>
-                            <select data-placeholder="Choose..."  name="dorm_id" id="dorm_id" class="select-search form-control">
-                                <option value=""></option>
-                                @foreach($dorms as $d)
-                                    <option {{ (old('dorm_id') == $d->id) ? 'selected' : '' }} value="{{ $d->id }}">{{ $d->name }}</option>
-                                    @endforeach
-                            </select>
-
-                        </div>
-
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label>Dormitory Room No:</label>
-                                <input type="text" name="dorm_room_no" placeholder="Dormitory Room No" class="form-control" value="{{ old('dorm_room_no') }}">
-                            </div>
-                        </div>
-
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label>Sport House:</label>
-                                <input type="text" name="house" placeholder="Sport House" class="form-control" value="{{ old('house') }}">
-                            </div>
-                        </div>
-
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label>Admission Number:</label>
-                                <input type="text" name="adm_no" placeholder="Admission Number" class="form-control" value="{{ old('adm_no') }}">
-                            </div>
-                        </div>
-                    </div>
-                </fieldset>
-
+                <div class="card-footer text-right">
+                    <button type="submit" class="btn btn-primary">Submit form <i class="icon-paperplane ml-2"></i></button>
+                </div>
             </form>
         </div>
     @endsection

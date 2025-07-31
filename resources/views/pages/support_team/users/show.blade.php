@@ -5,9 +5,10 @@
         <div class="col-md-3 text-center">
             <div class="card">
                 <div class="card-body">
-                    <img style="width: 90%; height:90%" src="{{ $user->photo }}" alt="photo" class="rounded-circle">
-                    <br>
-                    <h3 class="mt-3">{{ $user->name }}</h3>
+                                    <img style="width: 150px; height: 150px; object-fit: cover;" src="{{ $user->photo }}" alt="photo" class="rounded-circle" onerror="this.src='{{ asset('global_assets/images/user.png') }}'">
+                <br>
+                <h3 class="mt-3">{{ $user->name }}</h3>
+                <p class="text-muted">{{ ucfirst($user->user_type) }}</p>
                 </div>
             </div>
         </div>
@@ -45,14 +46,44 @@
                                 @endif
                                 @if($user->username)
                                     <tr>
-                                        <td class="font-weight-bold">Username</td>
+                                        <td class="font-weight-bold">
+                                            @if($user->user_type == 'student')
+                                                StudentID
+                                            @elseif($user->user_type == 'teacher')
+                                                TeacherID
+                                            @elseif($user->user_type == 'admin')
+                                                AdminID
+                                            @elseif($user->user_type == 'parent')
+                                                ParentID
+                                            @elseif($user->user_type == 'accountant')
+                                                AccountantID
+                                            @else
+                                                Username
+                                            @endif
+                                        </td>
                                         <td>{{$user->username }}</td>
                                     </tr>
                                 @endif
                                 @if($user->phone)
                                     <tr>
                                         <td class="font-weight-bold">Phone</td>
-                                        <td>{{$user->phone.' '.$user->phone2 }}</td>
+                                        <td>{{$user->phone }}</td>
+                                    </tr>
+                                @endif
+                                @if($user->phone2)
+                                    <tr>
+                                        <td class="font-weight-bold">Father/Guardian Phone</td>
+                                        <td>{{$user->phone2 }}</td>
+                                    </tr>
+                                @endif
+                                @if($user->user_type == 'student')
+                                    <tr>
+                                        <td class="font-weight-bold">Student CNIC/B-Form</td>
+                                        <td>{{$user->student_cnic ?: 'Not provided' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-weight-bold">Guardian CNIC</td>
+                                        <td>{{$user->guardian_cnic ?: 'Not provided' }}</td>
                                     </tr>
                                 @endif
                                 <tr>
@@ -79,7 +110,7 @@
                                 @endif
                                 @if($user->lga_id)
                                     <tr>
-                                        <td class="font-weight-bold">LGA</td>
+                                        <td class="font-weight-bold">CITY</td>
                                         <td>{{$user->lga->name }}</td>
                                     </tr>
                                 @endif

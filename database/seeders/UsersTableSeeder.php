@@ -29,7 +29,7 @@ class UsersTableSeeder extends Seeder
 
         $d = [
 
-            ['name' => 'CJ Inspired',
+            ['name' => 'Tech-School Admin',
                 'email' => 'cj@cj.com',
                 'username' => 'cj',
                 'password' => $password,

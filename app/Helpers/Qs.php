@@ -87,7 +87,7 @@ class Qs
 
     public static function getUserRecord($remove = [])
     {
-        $data = ['name', 'email', 'phone', 'phone2', 'dob', 'gender', 'address', 'bg_id', 'nal_id', 'state_id', 'lga_id'];
+        $data = ['name', 'email', 'phone', 'phone2', 'student_cnic', 'guardian_cnic', 'dob', 'gender', 'address', 'bg_id', 'nal_id', 'state_id', 'lga_id'];
 
         return $remove ? array_values(array_diff($data, $remove)) : $data;
     }
@@ -101,7 +101,7 @@ class Qs
 
     public static function getStudentData($remove = [])
     {
-        $data = ['my_class_id', 'section_id', 'my_parent_id', 'dorm_id', 'dorm_room_no', 'year_admitted', 'house', 'age'];
+        $data = ['my_class_id', 'section_id', 'year_admitted', 'age'];
 
         return $remove ? array_values(array_diff($data, $remove)) : $data;
 
@@ -148,6 +148,11 @@ class Qs
     public static function getUserType()
     {
         return Auth::user()->user_type;
+    }
+
+    public static function getUserTypeByName($name)
+    {
+        return \App\Models\UserType::where('name', $name)->first();
     }
 
     public static function userIsSuperAdmin()
