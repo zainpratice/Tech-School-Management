@@ -31,12 +31,21 @@ class StudentRecordCreate extends FormRequest
             'address' => 'required|string|min:6|max:120',
             'bg_id' => 'sometimes|nullable',
             'state_id' => 'required',
-            'lga_id' => 'required',
             'nal_id' => 'required',
             'my_class_id' => 'required',
             'section_id' => 'required',
             'my_parent_id' => 'sometimes|nullable',
             'dorm_id' => 'sometimes|nullable',
+            'admission_fee' => 'required|numeric|min:0',
+            'tuition_fee' => 'required|numeric|min:0',
+            'library_fee' => 'sometimes|nullable|numeric|min:0',
+            'sports_fee' => 'sometimes|nullable|numeric|min:0',
+            'other_fee' => 'sometimes|nullable|numeric|min:0',
+            'payment_method' => 'required|string|in:cash,bank_transfer,cheque,card',
+            'payment_status' => 'required|string|in:paid,partial,pending',
+            'amount_paid' => 'sometimes|nullable|numeric|min:0',
+            'payment_reference' => 'sometimes|nullable|string|max:100',
+            'payment_notes' => 'sometimes|nullable|string|max:500',
         ];
     }
 
@@ -48,7 +57,6 @@ class StudentRecordCreate extends FormRequest
             'my_class_id' => 'Class',
             'dorm_id' => 'Dormitory',
             'state_id' => 'State',
-            'lga_id' => 'LGA',
             'bg_id' => 'Blood Group',
             'my_parent_id' => 'Parent',
         ];

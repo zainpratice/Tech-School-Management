@@ -10,6 +10,7 @@ use App\Repositories\LocationRepo;
 use App\Repositories\MyClassRepo;
 use App\Repositories\StudentRepo;
 use App\Repositories\UserRepo;
+use App\Repositories\PaymentRepo;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -18,9 +19,9 @@ use Illuminate\Support\Str;
 
 class StudentRecordController extends Controller
 {
-    protected $loc, $my_class, $user, $student;
+    protected $loc, $my_class, $user, $student, $payment;
 
-   public function __construct(LocationRepo $loc, MyClassRepo $my_class, UserRepo $user, StudentRepo $student)
+   public function __construct(LocationRepo $loc, MyClassRepo $my_class, UserRepo $user, StudentRepo $student, PaymentRepo $payment)
    {
        $this->middleware('teamSA', ['only' => ['edit','update', 'reset_pass', 'create', 'store', 'graduated'] ]);
        $this->middleware('super_admin', ['only' => ['destroy',] ]);
@@ -29,6 +30,7 @@ class StudentRecordController extends Controller
         $this->my_class = $my_class;
         $this->user = $user;
         $this->student = $student;
+        $this->payment = $payment;
    }
 
     public function reset_pass($st_id)
@@ -80,7 +82,11 @@ class StudentRecordController extends Controller
         $sr['user_id'] = $user->id;
         $sr['session'] = Qs::getSetting('current_session');
 
-        $this->student->createRecord($sr); // Create Student
+        $studentRecord = $this->student->createRecord($sr); // Create Student
+        
+        // Create payment records for the student
+        $this->createStudentPayments($req, $user->id, $req->my_class_id);
+        
         return Qs::jsonStoreOk();
     }
 
@@ -180,6 +186,110 @@ class StudentRecordController extends Controller
         $this->user->delete($sr->user->id);
 
         return back()->with('flash_success', __('msg.del_ok'));
+    }
+
+    /**
+     * Create payment records for student admission
+     */
+    private function createStudentPayments($req, $studentId, $classId)
+    {
+        $year = Qs::getCurrentSession();
+        $payments = [];
+        
+        // Create admission fee payment
+        if ($req->admission_fee > 0) {
+            $payments[] = [
+                'title' => 'Admission Fee',
+                'amount' => $req->admission_fee,
+                'ref_no' => 'ADM' . mt_rand(100000, 999999),
+                'method' => $req->payment_method,
+                'my_class_id' => $classId,
+                'description' => 'Admission fee for new student',
+                'year' => $year,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+        
+        // Create tuition fee payment
+        if ($req->tuition_fee > 0) {
+            $payments[] = [
+                'title' => 'Annual Tuition Fee',
+                'amount' => $req->tuition_fee,
+                'ref_no' => 'TUI' . mt_rand(100000, 999999),
+                'method' => $req->payment_method,
+                'my_class_id' => $classId,
+                'description' => 'Annual tuition fee',
+                'year' => $year,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+        
+        // Create library fee payment
+        if ($req->library_fee > 0) {
+            $payments[] = [
+                'title' => 'Library Fee',
+                'amount' => $req->library_fee,
+                'ref_no' => 'LIB' . mt_rand(100000, 999999),
+                'method' => $req->payment_method,
+                'my_class_id' => $classId,
+                'description' => 'Library access fee',
+                'year' => $year,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+        
+        // Create sports fee payment
+        if ($req->sports_fee > 0) {
+            $payments[] = [
+                'title' => 'Sports Fee',
+                'amount' => $req->sports_fee,
+                'ref_no' => 'SPO' . mt_rand(100000, 999999),
+                'method' => $req->payment_method,
+                'my_class_id' => $classId,
+                'description' => 'Sports activities fee',
+                'year' => $year,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+        
+        // Create other fees payment
+        if ($req->other_fee > 0) {
+            $payments[] = [
+                'title' => 'Other Fees',
+                'amount' => $req->other_fee,
+                'ref_no' => 'OTH' . mt_rand(100000, 999999),
+                'method' => $req->payment_method,
+                'my_class_id' => $classId,
+                'description' => 'Other miscellaneous fees',
+                'year' => $year,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+        
+        // Insert all payments
+        foreach ($payments as $paymentData) {
+            $payment = $this->payment->create($paymentData);
+            
+            // Create payment record for the student
+            $paymentRecordData = [
+                'student_id' => $studentId,
+                'payment_id' => $payment->id,
+                'ref_no' => 'PR' . mt_rand(100000, 999999),
+                'amt_paid' => $req->amount_paid ?? 0,
+                'balance' => $payment->amount - ($req->amount_paid ?? 0),
+                'paid' => ($req->payment_status == 'paid') ? 1 : 0,
+                'year' => $year,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+            
+            $this->payment->createRecord($paymentRecordData);
+        }
     }
 
 }
